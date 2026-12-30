@@ -1,0 +1,117 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#0d4650">
+<meta name="description" content="Dónde y cuándo pescar desde la orilla en Andalucía: mareas, viento, olas, luna, fondo y normas.">
+<title>Pesca Andalucía</title>
+<link rel="icon" href="icono.svg">
+<link rel="apple-touch-icon" href="icono-180.png">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="stylesheet" href="vendor/leaflet.css">
+<link rel="stylesheet" href="estilo.css">
+</head>
+<body>
+<header class="barra">
+  <h1>Pesca Andalucía</h1>
+  <label>Zona <select id="zona"></select></label>
+  <label>Pez <select id="especie"></select></label>
+  <button id="gps" type="button">Cerca de mí</button>
+</header>
+<nav id="vistas" aria-label="Secciones"></nav>
+<nav id="dias" aria-label="Día"></nav>
+<p id="aviso" role="status">Cargando previsión y mareas…</p>
+
+<main>
+  <div data-vista="dia">
+    <section class="portada">
+      <div id="veredicto" aria-live="polite"><h2>Preparando el parte…</h2></div>
+      <figure id="orilla"><canvas id="escena" role="img" aria-label="Dibujo de la orilla"></canvas><figcaption id="escena-pie"></figcaption></figure>
+    </section>
+    <section class="tira-s">
+      <div class="cab"><h2>Hora a hora</h2><button type="button" id="play" aria-pressed="false">Ver pasar el día</button><p class="leyenda"><span class="n4"></span>Muy buena <span class="n3"></span>Buena <span class="n2"></span>Regular <span class="n1"></span>Mala <b id="ley-no" hidden><span class="veda"></span>Prohibido</b></p></div>
+      <div id="tira"></div>
+      <div id="relojes"></div>
+    </section>
+    <section class="dos">
+      <div><h2>Por qué esa nota</h2><div id="detalle"></div><details><summary>Ver todas las horas en una tabla</summary><div class="desliza"><table id="tabla"></table></div></details></div>
+      <div><h2>La zona</h2><div id="ficha"></div></div>
+    </section>
+    <section>
+      <h2>Desde el satélite</h2>
+      <div class="sat">
+        <div><div id="foto"></div><p class="pie" id="foto-pie"></p></div>
+        <div><p id="foto-dias"></p>
+          <p>Una franja clara pegada a la orilla suele ser arena con poca agua, y un corte oscuro en medio, un canal. Las rayas blancas son olas rompiendo, muchas veces sobre una barra. El agua parda o verdosa va turbia.</p>
+          <p class="pie">Cada punto de la foto son 10 m: se ven las barras grandes, no una poza pequeña. Compara varios días antes de fiarte.</p></div>
+      </div>
+    </section>
+  </div>
+
+  <div data-vista="mapa" hidden>
+    <section class="mapa-s">
+      <div><div id="mapa" aria-label="Mapa de zonas con su nota"></div><p class="pie">El número es la mejor nota del día. En el mar, cuanto más oscuro el azul, más hondo. Toca el agua o la orilla para ver el fondo o guardar un punto tuyo.</p></div>
+      <div><h2>Dónde ir ese día</h2><div id="provs" class="fichas" role="group" aria-label="Provincia"></div><div id="ranking" class="lista"></div></div>
+    </section>
+  </div>
+
+  <div data-vista="semana" hidden>
+    <section><h2>Tu semana de un vistazo</h2><p class="pie" id="calor-pie"></p><div id="calor"></div></section>
+    <section><div class="cab"><h2 id="mes-t">Mareas y luna</h2><button type="button" id="mes-a">Anterior</button><button type="button" id="mes-s">Siguiente</button></div><p class="pie" id="mes-pie"></p><div id="mes"></div><div id="mes-dia" aria-live="polite"></div></section>
+  </div>
+
+  <div data-vista="peces" hidden>
+    <section><h2>Qué pescar aquí</h2><p class="pie" id="peces-pie"></p><div id="peces"></div></section>
+    <section class="dos" id="pez"></section>
+    <section><h2>Lo que cuentan los que pescan aquí</h2><p class="pie" id="videos-pie"></p><div id="videos"></div></section>
+  </div>
+
+  <div data-vista="diario" hidden>
+    <section class="diario">
+      <h2>Diario</h2>
+      <p>Apunta también los días en blanco: sin ellos la app no puede aprender qué funciona.</p>
+      <form id="form">
+        <label>Cuándo <input type="datetime-local" id="f-cuando"><small>Vacío: ahora</small></label>
+        <label>Zona <select id="f-zona"></select></label>
+        <label>Qué buscabas <select id="f-especie"></select></label>
+        <label>Cuántas <input type="number" id="f-n" min="0" max="99" value="0" inputmode="numeric" required></label>
+        <label>La mayor, en cm <input type="number" id="f-talla" min="1" max="250" inputmode="numeric"></label>
+        <label>Cebo <input type="text" id="f-cebo" maxlength="60"></label>
+        <label class="ancho">Notas <input type="text" id="f-nota" maxlength="200"></label>
+        <button type="submit">Guardar salida</button>
+      </form>
+      <div id="aprendido"></div>
+      <div id="salidas"></div>
+      <p class="acciones"><button type="button" id="exporta">Guardar copia</button> <label class="boton">Recuperar copia<input type="file" id="importa" accept="application/json,.json"></label></p>
+      <p class="pie">El diario se guarda solo en este navegador. Haz una copia de vez en cuando.</p>
+    </section>
+  </div>
+
+  <div data-vista="normas" hidden>
+    <section class="dos">
+      <div><h2>Normas básicas</h2><dl id="normas"></dl><p id="enlaces"></p><p class="pie" id="normas-pie"></p></div>
+      <div><h2>Hasta dónde fiarte</h2>
+        <p>La nota compara unas horas y zonas con otras. No es una probabilidad de captura.</p>
+        <p>Las mareas de Ayamonte a Sotogrande son las oficiales. De Estepona a Pulpí no las hay: están calculadas con un modelo del nivel del mar, y allí el agua sube y baja tan poco que cuentan menos en la nota.</p>
+        <p>El viento y las olas se aciertan bien 2 o 3 días. El fondo cambia con cada temporal.</p>
+        <p>Cebos, montajes y temporadas salen de vídeos, foros y guías de pescadores. El peso de cada factor lo he puesto yo: nadie lo ha medido. La luna y la presión cuentan poco a propósito, porque su efecto está poco demostrado.</p>
+        <p>El dibujo de la orilla usa el fondo, la marea y las olas de esa hora. Los peces son un adorno: salen más cuanto mejor es la nota.</p>
+        <p>No sirve para navegar. Si el mar no te gusta al llegar, date la vuelta aunque la nota sea alta.</p>
+      </div>
+    </section>
+    <section><h2>Horarios y sitios protegidos</h2><p class="pie">Lo que cada ayuntamiento prohíbe desde la playa. Mandan los carteles y el bando de ese año.</p><div id="protegidos"></div><div class="desliza"><table id="horarios"></table></div></section>
+  </div>
+</main>
+<footer>Previsión: <a href="https://open-meteo.com/">Open-Meteo</a>. Mareas: © Instituto Hidrográfico de la Marina y cálculo propio en el Mediterráneo. Fondo: <a href="https://emodnet.ec.europa.eu/">EMODnet Bathymetry</a>. Mapas: © Instituto Geográfico Nacional. Boyas: Puertos del Estado. Fotos: contiene datos Copernicus Sentinel, servidos por Microsoft Planetary Computer.</footer>
+<script src="vendor/leaflet.js"></script>
+<script src="mareas.js"></script>
+<script src="zonas.js"></script>
+<script src="datos.js"></script>
+<script src="videos.js"></script>
+<script src="modelo.js"></script>
+<script src="dibujos.js"></script>
+<script src="escena.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
